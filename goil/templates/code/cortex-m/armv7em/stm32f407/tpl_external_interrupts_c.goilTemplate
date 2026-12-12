@@ -20,6 +20,7 @@
 
 #include "tpl_machine.h"
 #include "tpl_cortex_definitions.h"
+#include "pinAccess.h"
 
 %
 #

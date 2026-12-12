@@ -50,6 +50,16 @@ if OS::SCALABILITYCLASS == 2 | OS::SCALABILITYCLASS == 4 then
   let APIUSED += APIMAP["globaltime"]
 end if
 
+# Multicore
+if OS::NUMBER_OF_CORES > 1 then
+  let APIUSED += APIMAP["multicore"]
+
+  if [SPINLOCK length] > 0 then
+    let APIUSED += APIMAP["spinlock"]
+  end if
+
+end if
+
 # IOC
 if ioc_queued_count > 0 then
   let APIUSED += APIMAP["ioc_queued"]
@@ -106,6 +116,10 @@ IMPLEMENTATION Trampoline_ORTI
 {
   OS
   {%
+if OS::NUMBER_OF_CORES > 1 then%
+    /* In accordance with Lauterbach's ORTI_SMP_Proposal_v4 extension */
+    CTYPE "int" vs_SMP_NUMCPU, "Number of CPUs";%
+end if%
     CTYPE VALID[];
     ENUM [
 %

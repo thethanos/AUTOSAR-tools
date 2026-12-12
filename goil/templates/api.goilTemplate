@@ -46,6 +46,17 @@ if OS::SCALABILITYCLASS == 2 | OS::SCALABILITYCLASS == 4 then
   let APIUSED += APIMAP["globaltime"]
 end if
 
+# Multicore
+if OS::NUMBER_OF_CORES > 1 then
+  let APIUSED += APIMAP["multicore"]
+  warning here: "Adding multicore"
+
+  if [SPINLOCK length] > 0 then
+    let APIUSED += APIMAP["spinlock"]
+  end if
+
+end if
+
 # IOC
 if ioc_queued_count > 0 then
   let APIUSED += APIMAP["ioc_queued"]
@@ -63,28 +74,28 @@ end if
 if OS::SYSTEM_CALL then
   !PROJECT %/tpl_dispatch_table.c
 %
-  write to SRCDIR+"/tpl_dispatch_table.c":
+  write to PROJECT+"/tpl_dispatch_table.c":
     template tpl_dispatch_table_c in code
   end write
   template tpl_invoque_s in code
 else
   !PROJECT %/tpl_os.c
 %
-  write to SRCDIR+"/tpl_os.c":
+  write to PROJECT+"/tpl_os.c":
     template tpl_os_c in code
   end write
 end if
 
 !PROJECT %/tpl_os.h
 %
-write to INCDIR+"/tpl_os.h":
+write to PROJECT+"/tpl_os.h":
   template tpl_os_h in code
 end write
 
 if OS::SYSTEM_CALL | OS::USEGETSERVICEID | exists COM::COMUSEGETSERVICEID default (false) then
 !PROJECT %/tpl_service_ids.h
 %
-write to INCDIR+"/tpl_service_ids.h":
+write to PROJECT+"/tpl_service_ids.h":
   template tpl_service_ids_h in code
 end write
 end if

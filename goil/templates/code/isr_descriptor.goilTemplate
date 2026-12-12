@@ -78,6 +78,9 @@ if AUTOSAR then
 end if
 %
 #endif%
+if OS::NUMBER_OF_CORES > 1 then%
+  /* core id                  */  % !CORE_FOR_PROCESS[isr::NAME] %,
+%end if
 %
 
   /* ISR base priority       */  % !isr::PRIORITY %,

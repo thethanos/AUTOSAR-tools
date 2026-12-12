@@ -26,15 +26,6 @@ import "check"
 import "vectors"
 
 #------------------------------------------------------------------------------*
-# Output directory override: goil -o 'OUTDIR="<path>"'
-#
-if exists PASSEDOPTIONS::OUTDIR then
-  let PROJECT := PASSEDOPTIONS::OUTDIR
-end if
-let SRCDIR := PROJECT + "/src"
-let INCDIR := PROJECT + "/include"
-
-#------------------------------------------------------------------------------*
 # Check goil version is ok
 #
 let NEEDED_VERSION := "3.1.16"
@@ -841,6 +832,22 @@ else
 end if
 
 #------------------------------------------------------------------------------*
+# Build a map giving the CORE for a process name
+#
+let CORE_FOR_PROCESS := @[]
+if OS::NUMBER_OF_CORES > 1 then
+  foreach app in APPLICATION do
+    let core := exists app::CORE default (0)
+    foreach task in exists app::TASK default (@()) do
+      let CORE_FOR_PROCESS[task::VALUE] := core
+    end foreach
+    foreach isr in exists app::ISR default (@()) do
+      let CORE_FOR_PROCESS[isr::VALUE] := core
+    end foreach
+  end foreach
+end if
+
+#------------------------------------------------------------------------------*
 # compute the list of HARDWARECOUNTERS and SOFTWARECOUNTERS
 #
 let COUNTERS := COUNTER
@@ -1480,38 +1487,38 @@ template api
 
 !PROJECT %/tpl_app_custom_types.h
 %
-write to INCDIR+"/tpl_app_custom_types.h":
+write to PROJECT+"/tpl_app_custom_types.h":
   template tpl_app_custom_types_h in code
 end write
 
 !PROJECT %/tpl_app_config.c
 %
-write to SRCDIR+"/tpl_app_config.c":
+write to PROJECT+"/tpl_app_config.c":
   template tpl_app_config_c in code
 end write
 
 !PROJECT %/tpl_app_config.h
 %
-write to INCDIR+"/tpl_app_config.h":
+write to PROJECT+"/tpl_app_config.h":
   template tpl_app_config_h in code
 end write
 
 !PROJECT %/tpl_app_define.h
 %
-write to INCDIR+"/tpl_app_define.h":
+write to PROJECT+"/tpl_app_define.h":
   template tpl_app_define_h in code
 end write
 
 if [ioc_reordered length] != 0 then
   !PROJECT %/tpl_ioc_api_config.c
 %
-  write to SRCDIR+"/tpl_ioc_api_config.c":
+  write to PROJECT+"/tpl_ioc_api_config.c":
     template tpl_ioc_api_config_c in code
   end write
 
   !PROJECT %/tpl_ioc_api_config.h
 %
-  write to INCDIR+"/tpl_ioc_api_config.h":
+  write to PROJECT+"/tpl_ioc_api_config.h":
     template tpl_ioc_api_config_h in code
   end write
 end if
@@ -1521,17 +1528,17 @@ if OS::MEMMAP then
     let COMPILER := OS::MEMMAP_S::COMPILER
     !PROJECT %/MemMap.h
 %
-    write to INCDIR+"/MemMap.h":
+    write to PROJECT+"/MemMap.h":
       template MemMap_h in compiler
     end write
     !PROJECT %/Compiler.h
 %
-    write to INCDIR+"/Compiler.h":
+    write to PROJECT+"/Compiler.h":
       template Compiler_h in compiler
     end write
     !PROJECT %/Compiler_Cfg.h
 %
-    write to INCDIR+"/Compiler_Cfg.h":
+    write to PROJECT+"/Compiler_Cfg.h":
       template Compiler_Cfg_h in compiler
     end write
   end if
@@ -1549,7 +1556,7 @@ if OS::MEMMAP then
     let ASSEMBLER := OS::MEMMAP_S::ASSEMBLER
     !PROJECT %/AsMemMap.h
 %
-    write to INCDIR+"/AsMemMap.h":
+    write to PROJECT+"/AsMemMap.h":
       template AsMemMap_h in assembler
     end write
   end if

@@ -43,6 +43,10 @@ if OS::TIMINGPROTECTION then
   template custom_timingprotection_check
 end if
 
+if OS::NUMBER_OF_CORES > 1 then
+  template custom_intercoreInterrupt_check
+end if
+
 if [COUNTER length] > 0 then
   template custom_counter_check
 end if
